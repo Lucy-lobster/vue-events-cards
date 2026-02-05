@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-4Q6Gf2aSP4eDXB8Miphtr37CMZZQ5oXLH2yaXMJ2w8e2ZtHTl7GptT4jmndRuHDT"
+      crossorigin="anonymous"
+    />
+    <title>Change me</title>
+    <style>
+      [v-cloak] {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="mt-3 container">
+      <h1>Family Hub Events</h1>
+      <div id="app" v-cloak class="mt-3">
+        <div v-for="item in items">
+          <h2>{{item.entryTitle}}</h2>
+          <div v-html="item.eventHTML"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      const onVueLoaded = () => {
+        const { createApp } = Vue;
+        const app = createApp({
+          data() {
+            return {
+              items: [],
+            };
+          },
+          methods: {
+            renderObj: function (obj) {
+              if (
+                !obj.properties &&
+                !obj.type &&
+                (typeof obj === "string" || typeof obj?.value === "string")
+              ) {
+                return typeof obj === "string" ? obj : obj.value;
+              }
+              // Begin to collect tags
+              let tag = {};
+              switch (obj.type) {
+                case "_heading":
+                  tag.name = `h${obj.properties.level}`;
+                  break;
+                case "_paragraph":
+                  tag.name = "p";
+                  break;
+                case "_list":
+                  tag.name =
+                    obj.properties.listType === "unordered" ? "ul" : "ol";
+                  break;
+                case "_listItem":
+                  tag.name = "li";
+              }
+              // Decorators
+              const decorators = obj.properties?.decorators || [];
+              const tags = decorators.reduce(
+                (acc, dec) => {
+                  let props = this.decorators[dec];
+                  let tag = { name: props.tag };
+                  tag.attr = props.makeAttr && props.makeAttr(obj.properties);
+                  return [...acc, tag];
+                },
+                tag.name ? [tag] : [],
+              );
+              // Construct actual opening and closing tags
+              let [open, close] = tags.length ? this.makeTags(tags) : ["", ""];
+              // Return or recur
+              let inner;
+              if (Array.isArray(obj.value)) {
+                inner = obj.value.map(this.renderObj).join("");
+              } else if (!Array.isArray(obj)) {
+                inner = this.renderObj(obj.value);
+              }
+              return open + inner + close;
+            },
+            makeAttr: function (attrObj) {
+              return Object.keys(attrObj).map((k) => ` ${k}=${attrObj[k]}`);
+            },
+            makeTags: function (tags) {
+              return [
+                tags
+                  .map(
+                    (t) => `<${t.name}${t.attr ? this.makeAttr(t.attr) : ""}>`,
+                  )
+                  .join(""),
+                tags.reverse().map((t) => `</${t.name}>`),
+              ];
+            },
+          },
+          mounted() {
+            this.items = [
+              {
+                entryThumbnail: {
+                  altText: "children painting",
+                  transformations: null,
+                  caption: "",
+                  asset: {
+                    entryTitle: "painting",
+                    entryDescription: null,
+                    sys: {
+                      id: "ef9657d1-8492-4294-8261-cd399c9c916c",
+                      language: "en-GB",
+                      contentTypeId: "image",
+                      dataFormat: "asset",
+                      uri: "/images/familyHub/events/painting.xf4045fd5.jpg",
+                    },
+                  },
+                },
+                image: {
+                  altText: "children painting",
+                  transformations: null,
+                  caption: "",
+                  asset: {
+                    entryTitle: "painting",
+                    entryDescription: null,
+                    sys: {
+                      id: "ef9657d1-8492-4294-8261-cd399c9c916c",
+                      language: "en-GB",
+                      contentTypeId: "image",
+                      dataFormat: "asset",
+                      uri: "/images/painting.jpg",
+                    },
+                  },
+                },
+                entryTags: [],
+                centreAndActivityName: "Monks - Stay and Play Together",
+                filterCategories: ["Universal"],
+                activityName: "Stay and Play Together",
+                entryDescription: null,
+                daysOfWeek: ["Tuesday"],
+                sys: {
+                  owner: "m.tranter",
+                  metadata: {},
+                  workflow: {
+                    id: "contensisEntryBasic",
+                    state: "versionComplete",
+                  },
+                  dataFormat: "entry",
+                  isPublished: true,
+                  availableLanguages: ["en-GB"],
+                  contentTypeId: "familyHubEvents",
+                  language: "en-GB",
+                  allUris: [],
+                  uri: null,
+                  version: {
+                    publishedBy: "m.tranter",
+                    archived: null,
+                    deleted: null,
+                    createdBy: "m.tranter",
+                    created: "2026-02-04T12:13:33.7442953Z",
+                    versionNo: "1.0",
+                    modified: "2026-02-04T12:36:03.775799Z",
+                    modifiedBy: "m.tranter",
+                    published: "2026-02-04T12:36:11.1626792Z",
+                    archivedBy: null,
+                    deletedBy: null,
+                  },
+                  versionStatus: "published",
+                  id: "323801c2-f890-47fe-b507-61dcbafcb64f",
+                  projectId: "website",
+                  slug: "monks-stay-and-play-together",
+                  properties: {},
+                },
+                eventDetails: [
+                  {
+                    id: "ff1eb8ab",
+                    type: "_paragraph",
+                    value:
+                      "Suitable for under 5’s. The session will offer a range of activities for your child to learn through play. The sessions are relaxed and have a range of arts, messy play, interactive rhyme, and song times with outdoor play available. This is a weekly session.",
+                  },
+                ],
+                hub: "Monks Coppenhall",
+                startTime: "10:00",
+                endTime: "13:30",
+                entryTitle: "Monks - Stay and Play Together",
+              },
+            ];
+
+            this.items = this.items.map((e) => {
+              e.eventHTML = e.eventDetails.map(this.renderObj).join("");
+              return e;
+            });
+          },
+        });
+        setTimeout(() => {
+          app.mount("#app");
+        }, 100);
+      };
+    </script>
+
+    <script
+      onload="onVueLoaded()"
+      src="https://unpkg.com/vue@3/dist/vue.global.js"
+    ></script>
+  </body>
+</html>
